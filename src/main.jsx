@@ -111,6 +111,12 @@ function Admin({ d, act }) {
           <button onClick={() => act(`toggle/${role}/${u.id}`)}>{u.active ? "Deactivate" : "Activate"}</button></details>)}</div>)}</section></>;
 }
 
+function ThemeSwitch() {
+  const [theme, setTheme] = useState(() => { try { return localStorage.getItem("theme") || "dark"; } catch { return "dark"; } });
+  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("theme", theme); } catch {} }, [theme]);
+  return <button className="theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>;
+}
+
 function App() {
   const [d, setD] = useState(null), [msg, setMsg] = useState("");
   const reload = () => fetch("/api/data").then(r => r.json()).then(setD).catch(() => setMsg("Can't reach the server."));
@@ -133,4 +139,4 @@ function App() {
         <Boards boards={d.boards} />
       </main></div>{toast}</>;
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(<><div className="sky" aria-hidden="true" /><ThemeSwitch /><App /></>);
