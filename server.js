@@ -14,6 +14,7 @@ const grade = p => [[90,"O",10],[80,"E",9],[70,"A",8],[60,"B",7],[50,"C",6],[40,
 const fail = (res, msg, code = 400) => res.status(code).json({ error: msg });
 
 const app = express();
+app.set("trust proxy", 1); // needed for secure cookies behind Render
 app.use(express.json({ limit: "8mb" }));
 app.use(session({ secret: process.env.SECRET_KEY || crypto.randomBytes(32).toString("hex"), resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: "strict", secure: process.env.HTTPS === "1" } }));
