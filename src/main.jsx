@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import "./space.js";
 
 const DEPTS = ["CSE","ECE","EE","ME","CE","IT"], SEMS = ["1","2","3","4","5","6","7","8"], EXAMS = ["Semester Examination","Mid-Term","Internal Assessment"];
 const post = async (url, body = {}) => {
@@ -192,4 +193,4 @@ function App() {
         {u.role !== "admin" && <Profile u={u} act={act} />}
       </main></div>{sure && <dialog ref={el => el && !el.open && el.showModal()} onClose={() => setSure(null)}><p>{sure.text}</p><button onClick={() => setSure(null)}>Cancel</button> <button className="primary" onClick={() => { sure.yes(); setSure(null); }}>Confirm</button></dialog>}{toast}</>;
 }
-createRoot(document.getElementById("root")).render(<><div className="sky" aria-hidden="true"><i className="orbit o1" /><i className="orbit o2" /><i className="orbit o3" /><i className="sun" /><i className="planet saturn" /><i className="planet earth" /><i className="planet mars" /></div><App /></>);
+createRoot(document.getElementById("root")).render(<><App /></>);
