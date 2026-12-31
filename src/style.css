@@ -63,3 +63,41 @@ dl{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:.7rem 
 .skeletons{display:grid;gap:1.2rem;padding:2rem 5vw}.skeleton{height:130px;background:linear-gradient(100deg,var(--glass) 35%,var(--edge) 50%,var(--glass) 65%) 0 0/300% 100%;animation:shimmer 1.3s linear infinite}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.toast,.skeleton{animation:none}}
+
+/* Solar system theme */
+:root{--space:#030b12;--text:#f4f7f5;--muted:#c3d5d6;--glass:#0b2a34a8;--edge:#7fe3d444;--solid:#0c2530;--accent:#ffb03a;--on:#1b0e00;--hot:#ff8a5c}
+:root[data-theme=light]{--space:#fff3e0;--text:#1d2433;--muted:#3f4a5e;--glass:#ffffffb8;--edge:#c9620033;--solid:#fffaf2;--accent:#a84300;--on:#fff;--hot:#b3261e}
+body{font-family:"Nunito Sans",sans-serif}h1,h2,h3,header b,.score,.ring b,.final p b,.stats b{font-family:"Chakra Petch",sans-serif}
+.sky{background:radial-gradient(ellipse at 100% 0,#ff7a1840,transparent 55%),radial-gradient(ellipse at 0 100%,#0f766e66,transparent 60%),linear-gradient(160deg,#071a24,#030b12 60%,#120a1c);overflow:hidden}
+:root[data-theme=light] .sky{background:linear-gradient(160deg,#ffe2b8,#fff3e0 45%,#d8f0ee)}
+:root[data-theme=light] .sky::before,:root[data-theme=light] .sky::after{opacity:.25}
+.sky i{position:absolute;display:block;border-radius:50%}
+.sun{width:36vmax;height:36vmax;top:-18vmax;right:-14vmax;background:radial-gradient(circle,#fff7c2,#ffc93c 35%,#ff6b00 68%,#c22f00);box-shadow:0 0 60px #ffb02e,0 0 160px 50px #ff6b0066;animation:flare 6s ease-in-out infinite alternate}
+.orbit{top:0;right:0;border:1px solid var(--edge);transform:translate(50%,-50%)}.o1{width:90vmax;height:90vmax}.o2{width:140vmax;height:140vmax}.o3{width:195vmax;height:195vmax}
+.saturn{width:11vmax;height:11vmax;left:4vw;bottom:8vh;background:repeating-linear-gradient(165deg,#e9c98f 0 8px,#b98a55 8px 15px,#f3dfb4 15px 21px);box-shadow:inset -2vmax -1.5vmax 3vmax #000a}
+.saturn::after{content:"";position:absolute;left:-40%;right:-40%;top:38%;height:26%;border:5px solid #e9d3a6cc;border-top-color:transparent;border-radius:50%;transform:rotate(-16deg)}
+.earth{width:6vmax;height:6vmax;right:12vw;bottom:14vh;background:radial-gradient(circle at 30% 35%,#4ade80 0 14%,transparent 16%),radial-gradient(circle at 65% 62%,#22a06b 0 20%,transparent 22%),radial-gradient(circle at 35% 30%,#7dd3fc,#1d4ed8 65%,#0b1a4a);box-shadow:inset -1vmax -1vmax 2vmax #000b,0 0 22px #38bdf888}
+.mars{width:3.5vmax;height:3.5vmax;left:45vw;top:9vh;background:radial-gradient(circle at 35% 30%,#ff9a6b,#c2410c 55%,#5a1a06)}
+.planet{animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{translate:0 -18px}}@keyframes flare{to{scale:1.06}}
+@media(prefers-reduced-motion:reduce){.planet,.sun{animation:none}}
+button,.btn,input,select{border-radius:8px}
+.slip,.card,.idcard{border-radius:6px 28px;border-top:3px solid var(--accent)}
+.gate{grid-template-columns:1.1fr .9fr}.cover{order:2;text-align:right}.cover h1{text-transform:uppercase;letter-spacing:.02em;text-shadow:0 0 30px #ff8a0088}.seal{display:none}
+.slip nav{border-bottom:1px solid var(--edge);padding-bottom:1rem}
+header{margin:.8rem 3vw 0;border-radius:40px;padding:.7rem 1.4rem;position:sticky;top:.6rem;z-index:5}
+.avatar{background:radial-gradient(circle at 35% 30%,#ffd86b,#ff6b00 70%);color:#1b0e00}
+.stats .card{text-align:center;border-radius:28px}
+@media(max-width:760px){.gate{grid-template-columns:1fr}.cover{order:0;text-align:left}.saturn,.earth{opacity:.5}header{border-radius:18px;position:static}}
+
+/* Light mode: orbital sunrise, as rich as dark mode */
+:root[data-theme=light]{--muted:#35324f;--glass:#ffffffc9;--edge:#ffffff}
+:root[data-theme=light] .sky{background:radial-gradient(ellipse at 100% 0,#ff9d3ccc,transparent 55%),radial-gradient(ellipse at 0 100%,#45b9c9b3,transparent 60%),linear-gradient(160deg,#ffc98f,#ffb6b0 35%,#c4b7f2 68%,#98d6ee)}
+:root[data-theme=light] .sky::before,:root[data-theme=light] .sky::after{opacity:.6;filter:brightness(0) invert(1)}
+:root[data-theme=light] .orbit{border:2px solid #ffffffcc}
+:root[data-theme=light] .saturn{box-shadow:inset -2vmax -1.5vmax 3vmax #6b341080,0 14px 30px #6b341050}
+:root[data-theme=light] .earth{box-shadow:inset -1vmax -1vmax 2vmax #0b1a4a88,0 12px 26px #1d4ed855}
+:root[data-theme=light] :is(.slip,.card,.idcard,header){box-shadow:0 18px 45px #4b2a6b33;border-color:#fff;border-top-color:var(--accent)}
+:root[data-theme=light] :is(input,select){background:#fff;border-color:#8a83a8}
+:root[data-theme=light] :is(button,.btn):not(.primary,.on){background:#fff;border-color:#a39bc0}
+:root[data-theme=light] .cover h1{color:#2a1650;text-shadow:0 3px 0 #ffffffb0}
