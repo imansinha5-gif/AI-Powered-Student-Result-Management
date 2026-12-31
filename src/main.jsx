@@ -50,6 +50,9 @@ function Auth({ reload, say }) {
     </section></div>;
 }
 
+const Empty = ({ text, href, cta }) => <div className="empty">
+  <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"><path d="M16 6h22l12 12v40H16z" /><path d="M38 6v12h12M24 32h18M24 42h12" /></svg>
+  <p>{text}</p>{href && <a className="btn" href={href}>{cta}</a>}</div>;
 const Badge = ({ s }) => <span className={"badge " + s}>{s}</span>;
 function Profile({ u, act }) {
   return <details className="card" id="profile"><summary>Edit profile and password</summary>
@@ -77,7 +80,8 @@ function Marks({ rows, act, ask, role }) {
   return <section className="card" id="marks"><h2>Marksheets</h2>{act && <select aria-label="Filter by status" onChange={e => setSt(e.target.value)}>{["all","draft","pending","published"].map(x => <option key={x}>{x}</option>)}</select>}<div className="grid"><Field label="Paper code" options={["All codes", ...new Set(rows.map(m => m.code))]} onChange={e => setCode(e.target.value)} /><Field label="Semester" options={["All semesters", ...SEMS]} onChange={e => setSem(e.target.value)} /></div>
     {role === "admin" && rows.some(m => m.status === "pending") && <button onClick={() => ask("Approve every pending marksheet?", async () => { for (const m of rows.filter(x => x.status === "pending")) await act("advance/" + m.id); })}>Approve all pending</button>}
     <input placeholder="Search roll number or paper" value={q} onChange={e => setQ(e.target.value)} />
-    {!shown.length && <p>No marksheets to show.</p>}
+    {!shown.length && (rows.length ? <Empty text="No marksheets match these filters." /> : role === "teacher" ? <Empty text="You haven't entered any marks yet." href="#publish" cta="Create your first marksheet" />
+      : role === "admin" ? <Empty text="No marks have been entered yet." href="#import" cta="Import marks" /> : <Empty text="Your marksheets appear here once the admin approves them." href="#rankers" cta="View rankings" />)}
     {shown.slice(0, limit).map(m => <article key={m.id} className="row">
       <Stamp g={m.grade} />
       <div className="grow" onClick={() => setOpen(m)}><button className="title">{m.paper}</button><small>{m.code}, {m.exam}. {m.student}, roll {m.roll}</small></div>
@@ -93,7 +97,7 @@ function Marks({ rows, act, ask, role }) {
 function Boards({ boards }) {
   const [i, setI] = useState(0);
   const b = boards[i] || boards[0];
-  if (!b) return <section className="card"><h2>Top rankers</h2><p>Rankings appear once a class has complete results.</p></section>;
+  if (!b) return <section className="card"><h2>Top rankers</h2><Empty text="Rankings appear once a class has complete results." /></section>;
   return <section className="card"><h2>Top rankers</h2><select onChange={e => setI(+e.target.value)}>{boards.map((x, n) => <option key={x.title} value={n}>{x.title}</option>)}</select>
     <ol className="podium">{b.rows.map((r, n) => <li key={n} className={"p" + r.rank}><strong>{r.rank}</strong><h3>{r.name}</h3><span>{r.pct}%</span><small>Percentile {r.percentile}, CGPA {r.cgpa}</small></li>)}</ol></section>;
 }
@@ -114,8 +118,8 @@ function Teacher({ d, reload, say }) {
     }
     setBusy(false); say(`${draft ? "Saved as draft" : "Sent for approval"}: ${done}. ${bad.join(" ")}`); reload();
   };
-  return <section className="card"><h2>Publish marks</h2>
-    {!d.subjects.length && <p>Ask the admin to assign you a subject.</p>}
+  return <section className="card" id="publish"><h2>Publish marks</h2>
+    {!d.subjects.length && <Empty text="Ask the admin to assign you a subject." />}
     <div className="chips">{d.subjects.map(s => <button key={s.id} className={sid === s.id ? "on" : ""} onClick={() => setSid(s.id)}>{s.name}, sem {s.semester}</button>)}</div>
     {sub && <form onSubmit={submit} key={sid}><div className="grid"><Field label="Examination" name="exam" options={EXAMS} /><Field label="Exam date" name="date" type="date" /></div>
       {list.map(s => <div className="row" key={s.id}><b>{s.id}</b><span className="grow">{s.name}</span><input name={"m_" + s.id} type="number" step="any" min="0" max={sub.max} placeholder={"of " + sub.max} aria-label={"Marks for " + s.name} /><input name={"f_" + s.id} type="file" accept=".pdf" aria-label={"PDF for " + s.name} /></div>)}
@@ -137,9 +141,9 @@ function Admin({ d, act, ask, say, reload }) {
       <Field label="ID / roll number" name="id" /><Field label="Full name" name="name" /><Field label="Department" name="department" options={DEPTS} /><Field label="Email" name="email" type="email" /><Field label="Contact" name="contact" /><Field label="Gender" name="gender" options={["Female","Male","Other"]} />
       {kind === "student" && <><Field label="Year" name="year" options={["1","2","3","4"]} /><Field label="Semester" name="semester" options={SEMS} /><Field label="Father's name" name="fatherName" /><Field label="Father's contact" name="fatherContact" /><Field label="Mother's name" name="motherName" /><Field label="Mother's contact" name="motherContact" /></>}
       <Field label="Temporary password" name="password" type="password" minLength="8" /><button className="primary">Add user</button></form></section>
-    <section className="card"><h2>Bulk import (CSV)</h2><small>Header: id,name,department,contact,email,gender,password. Students also need year,semester,fatherName,fatherContact,motherName,motherContact. No commas inside values. Marks header: roll,code,exam,date,obtained.</small>
+    <section className="card" id="import"><h2>Bulk import (CSV)</h2><small>Header: id,name,department,contact,email,gender,password. Students also need year,semester,fatherName,fatherContact,motherName,motherContact. No commas inside values. Marks header: roll,code,exam,date,obtained.</small>
       <div className="grid">{["student","teacher","marks"].map(r => <label key={r}>Import {r === "marks" ? r : r + "s"}<input type="file" accept=".csv" name={r} onChange={importCsv} /></label>)}</div></section><section className="card"><h2>Assign a subject</h2>
-    <form className="grid" onSubmit={e => { e.preventDefault(); act("subjects", values(e)); }}>
+    <form className="grid three" onSubmit={e => { e.preventDefault(); act("subjects", values(e)); }}>
       <Field label="Subject name" name="name" /><Field label="Paper code" name="code" /><Field label="Teacher ID" name="teacher" />
       <Field label="Credits" name="credits" type="number" min="1" /><Field label="Maximum marks" name="max" type="number" min="1" />
       <Field label="Department" name="department" options={DEPTS} /><Field label="Semester" name="semester" options={SEMS} /><button className="primary">Assign subject</button>
@@ -149,9 +153,9 @@ function Admin({ d, act, ask, say, reload }) {
       {[["student", d.students], ["teacher", d.teachers]].map(([role, list]) => <div key={role}><h3>{role === "student" ? "Students" : "Teachers"} ({list.length})</h3>
         {list.filter(u => `${u.id} ${u.name}`.toLowerCase().includes(q.toLowerCase()) && (dept === "All" || u.department === dept) && (status === "All" || stateOf(u) === status) && (year === "All" || u.year === year) && (sem === "All" || u.semester === sem)).slice(0, limit).map(u => <details key={u.id}><summary>{u.id}, {u.name} <Badge s={stateOf(u)} /></summary>
           <dl>{Object.entries(u).filter(([k]) => !["active","pending"].includes(k)).map(([k, v]) => <div key={k}><dt>{k.replace(/([A-Z])/g, " $1").toLowerCase()}</dt><dd>{v}</dd></div>)}</dl>
-          <button onClick={() => ask(`${u.active ? "Deactivate" : "Activate"} ${u.name}?`, () => act(`toggle/${role}/${u.id}`))}>{u.pending ? "Approve" : u.active ? "Deactivate" : "Activate"}</button></details>)}</div>)}
+          <button onClick={() => ask(`Are you sure you want to ${u.pending ? "approve" : u.active ? "deactivate" : "activate"} ${u.name}?`, () => act(`toggle/${role}/${u.id}`))}>{u.pending ? "Approve" : u.active ? "Deactivate" : "Activate"}</button></details>)}</div>)}
       {Math.max(d.students.length, d.teachers.length) > limit && <button onClick={() => setLimit(limit + 20)}>Show more</button>}</section>
-    <section className="card"><h2>Activity log</h2>{!d.audit.length && <p>No activity yet.</p>}{d.audit.map((a, i) => <p key={i}><small>{new Date(a.time).toLocaleString()}</small>{a.who}: {a.action}</p>)}</section></>;
+    <section className="card"><h2>Activity log</h2>{!d.audit.length && <Empty text="No activity yet." />}{d.audit.map((a, i) => <p key={i}><small>{new Date(a.time).toLocaleString()}</small>{a.who}: {a.action}</p>)}</section></>;
 }
 
 function ThemeSwitch() {
@@ -168,8 +172,9 @@ function App() {
   const reload = () => fetch("/api/data").then(r => r.json()).then(setD).catch(() => setMsg("Can't reach the server."));
   useEffect(() => { reload(); }, []);
   const act = async (url, body) => { try { await post(url, body); setMsg("Saved."); reload(); } catch (x) { setMsg(x.message); } };
-  const toast = msg && <button className="toast" role="status" onClick={() => setMsg("")}>{msg} ✕</button>;
-  if (!d) return toast || <p>Loading…</p>;
+  const ok = /^(Saved|Request sent|(Imported|Sent for approval:|Saved as draft:) [1-9])/.test(msg);
+  const toast = msg && <button key={msg} className={"toast " + (ok ? "good" : "warn")} role="status" onClick={() => setMsg("")}><i aria-hidden="true">{ok ? "✓" : "!"}</i>{msg}<span aria-hidden="true">✕</span></button>;
+  if (!d) return toast || <div className="skeletons" role="status" aria-label="Loading">{[1,2,3,4].map(i => <div className="card skeleton" key={i} />)}</div>;
   const u = d.user;
   if (!u) return <><Auth reload={reload} say={setMsg} />{toast}</>;
   return <><header><b>The Result Register</b><span>{u.name}</span><span className={"badge " + u.role}>{u.role}</span><ThemeSwitch /><button onClick={() => act("logout")}>Sign out</button></header>
