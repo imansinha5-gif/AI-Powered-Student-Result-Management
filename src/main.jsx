@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./style.css";
-import "./space.js";
 
 const DEPTS = ["CSE","ECE","EE","ME","CE","IT"], SEMS = ["1","2","3","4","5","6","7","8"], EXAMS = ["Semester Examination","Mid-Term","Internal Assessment"];
 const post = async (url, body = {}) => {
@@ -161,8 +160,12 @@ function Admin({ d, act, ask, say, reload }) {
 
 function ThemeSwitch() {
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem("theme") || "dark"; } catch { return "dark"; } });
-  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("theme", theme); } catch {} }, [theme]);
-  return <button className="theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>;
+  useEffect(() => { document.body.dataset.theme = theme; try { localStorage.setItem("theme", theme); } catch {} }, [theme]);
+  const dark = theme === "dark";
+  return <button type="button" className="theme" aria-label={`Switch to ${dark ? "light" : "dark"} mode`} onClick={() => setTheme(dark ? "light" : "dark")}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.5 19 19M19 5l-1.500 1.500M6.500 17.500 5 19" /></> : <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" />}
+    </svg>{dark ? "Light" : "Dark"}</button>;
 }
 
 function App() {
